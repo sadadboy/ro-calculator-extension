@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RO 아이콘 생성기</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+        
+        .icon-container {
+            display: inline-block;
+            margin: 10px;
+            text-align: center;
+        }
+        
+        .icon {
+            display: inline-block;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            font-weight: bold;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .icon::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+        }
+        
+        .icon-16 {
+            width: 16px;
+            height: 16px;
+            font-size: 8px;
+            border-radius: 2px;
+        }
+        
+        .icon-32 {
+            width: 32px;
+            height: 32px;
+            font-size: 16px;
+            border-radius: 4px;
+        }
+        
+        .icon-48 {
+            width: 48px;
+            height: 48px;
+            font-size: 24px;
+            border-radius: 6px;
+        }
+        
+        .icon-128 {
+            width: 128px;
+            height: 128px;
+            font-size: 64px;
+            border-radius: 12px;
+        }
+        
+        .instructions {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .icons-grid {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #4CAF50;
+            text-align: center;
+        }
+        
+        .size-label {
+            margin-top: 5px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .alternative-icons {
+            margin-top: 30px;
+        }
+        
+        .alt-icon {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+        }
+        
+        .alt-icon2 {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+        }
+        
+        .download-section {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏪 RO 조합 계산기 아이콘 생성기</h1>
+    
+    <div class="instructions">
+        <h3>📸 사용 방법:</h3>
+        <ol>
+            <li>아래 아이콘들을 <strong>개별적으로 스크린샷</strong> 찍기</li>
+            <li>이미지 편집 프로그램에서 아이콘 부분만 <strong>정확한 크기로 자르기</strong></li>
+            <li>각각 <code>icon16.png</code>, <code>icon32.png</code>, <code>icon48.png</code>, <code>icon128.png</code>로 저장</li>
+            <li><code>icons</code> 폴더에 복사</li>
+        </ol>
+        
+        <div class="download-section">
+            <strong>💡 더 쉬운 방법:</strong> 
+            Windows의 경우 <strong>Snipping Tool</strong> 또는 <strong>Win + Shift + S</strong>로 영역 캡처!<br>
+            각 아이콘을 정확한 픽셀 크기로 캡처하세요.
+        </div>
+    </div>
+
+    <div class="icons-grid">
+        <h3>기본 아이콘 (초록색)</h3>
+        
+        <div class="icon-container">
+            <div class="icon icon-16">R</div>
+            <div class="size-label">16x16px<br>icon16.png</div>
+        </div>
+        
+        <div class="icon-container">
+            <div class="icon icon-32">RO</div>
+            <div class="size-label">32x32px<br>icon32.png</div>
+        </div>
+        
+        <div class="icon-container">
+            <div class="icon icon-48">RO</div>
+            <div class="size-label">48x48px<br>icon48.png</div>
+        </div>
+        
+        <div class="icon-container">
+            <div class="icon icon-128">🏪</div>
+            <div class="size-label">128x128px<br>icon128.png</div>
+        </div>
+        
+        <div class="alternative-icons">
+            <h3>대안 아이콘 1 (파란색)</h3>
+            
+            <div class="icon-container">
+                <div class="icon alt-icon icon-16">R</div>
+                <div class="size-label">16x16px</div>
+            </div>
+            
+            <div class="icon-container">
+                <div class="icon alt-icon icon-32">RO</div>
+                <div class="size-label">32x32px</div>
+            </div>
+            
+            <div class="icon-container">
+                <div class="icon alt-icon icon-48">RO</div>
+                <div class="size-label">48x48px</div>
+            </div>
+            
+            <div class="icon-container">
+                <div class="icon alt-icon icon-128">💰</div>
+                <div class="size-label">128x128px</div>
+            </div>
+        </div>
+        
+        <div class="alternative-icons">
+            <h3>대안 아이콘 2 (주황색)</h3>
+            
+            <div class="icon-container">
+                <div class="icon alt-icon2 icon-16">R</div>
+                <div class="size-label">16x16px</div>
+            </div>
+            
+            <div class="icon-container">
+                <div class="icon alt-icon2 icon-32">RO</div>
+                <div class="size-label">32x32px</div>
+            </div>
+            
+            <div class="icon-container">
+                <div class="icon alt-icon2 icon-48">RO</div>
+                <div class="size-label">48x48px</div>
+            </div>
+            
+            <div class="icon-container">
+                <div class="icon alt-icon2 icon-128">⚔️</div>
+                <div class="size-label">128x128px</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <h3>🎯 정확한 캡처 팁:</h3>
+        <ul>
+            <li><strong>16x16</strong>: 아주 작게, 1-2글자만</li>
+            <li><strong>32x32</strong>: 작은 텍스트나 심플한 아이콘</li>
+            <li><strong>48x48</strong>: 읽기 쉬운 크기</li>
+            <li><strong>128x128</strong>: 이모지나 상세한 디자인</li>
+        </ul>
+        
+        <p><strong>주의:</strong> 배경이 투명하지 않아도 괜찮습니다. Chrome 익스텐션에서는 정사각형 아이콘을 권장합니다.</p>
+    </div>
+
+</body>
+</html>

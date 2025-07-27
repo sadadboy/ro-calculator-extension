@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "RO 조합 계산기",
+  "version": "1.1.1",
+  "description": "라그나로크 온라인 조합 최저가 자동 계산기",
+
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab"
+  ],
+  
+  "host_permissions": [
+    "https://ro.gnjoy.com/*"
+  ],
+  
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "RO 조합 계산기",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.ico",
+      "128": "icons/icon128.png"
+    }
+  },
+  
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "content_scripts": [
+    {
+      "matches": ["https://ro.gnjoy.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_end",
+      "all_frames": true
+    }
+  ],
+  
+  "web_accessible_resources": [
+    {
+      "resources": ["popup.html", "styles.css"],
+      "matches": ["https://ro.gnjoy.com/*"]
+    }
+  ],
+  
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.ico",
+    "128": "icons/icon128.png"
+  }
+}

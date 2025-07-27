@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RO 조합 계산기</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 -->
+        <div class="header">
+            <h1>🏪 RO 조합 계산기</h1>
+        </div>
+
+        <!-- 기본 설정 -->
+        <div class="section">
+            <div class="form-group">
+                <label for="serverSelect">서버:</label>
+                <select id="serverSelect">
+                    <option value="129" selected>바포메트</option>
+                    <option value="229">이그드라실</option>
+                    <option value="529">다크로드</option>
+                    <option value="729">이프리트</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="targetItem">목표 아이템:</label>
+                <input type="text" id="targetItem" placeholder="예: 시공의 마력 룬">
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">제작 수량:</label>
+                <input type="number" id="quantity" value="1" min="1">
+                <span>개</span>
+            </div>
+
+            <div class="form-group">
+                <label for="craftCost">조합비:</label>
+                <input type="number" id="craftCost" value="0" min="0">
+                <span>제니</span>
+            </div>
+        </div>
+
+        <!-- 필요 재료 목록 -->
+        <div class="section">
+            <div class="section-header">
+                <h3>📝 필요 재료</h3>
+                <button id="addMaterialBtn" class="btn-small">+ 재료 추가</button>
+            </div>
+            
+            <div id="materialsList" class="materials-list">
+                <!-- 동적으로 추가될 재료 목록 -->
+            </div>
+        </div>
+
+        <!-- 버튼 그룹 -->
+        <div class="section">
+            <div class="button-group">
+                <button id="searchBtn" class="btn-primary">💰 최저가 검색</button>
+                <button id="favoriteBtn" class="btn-secondary">⭐ 즐겨찾기</button>
+                <button id="historyBtn" class="btn-secondary">📋 히스토리</button>
+                <button id="templatesBtn" class="btn-secondary">📜 템플릿</button>
+                <button id="saveFavoriteBtn" class="btn-small">💾 즐겨찾기 저장</button>
+            </div>
+        </div>
+
+        <!-- 로딩 -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>노점 검색 중...</p>
+        </div>
+
+        <!-- 결과 영역 -->
+        <div id="results" class="section hidden">
+            <h3>📊 구매 최적화 결과</h3>
+            <div id="totalCost" class="result-summary"></div>
+            <div id="detailResults" class="detail-results"></div>
+            <div class="button-group">
+                <button id="copyListBtn" class="btn-secondary">📋 목록 복사</button>
+                <button id="refreshBtn" class="btn-secondary">🔄 새로고침</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 재료 추가 모달 -->
+    <div id="materialModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>재료 추가</h3>
+                <button id="closeModal" class="close-btn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="materialName">재료명:</label>
+                    <input type="text" id="materialName" placeholder="예: 심연의 마력">
+                </div>
+                <div class="form-group">
+                    <label for="materialCount">개당 필요 수량:</label>
+                    <input type="number" id="materialCount" value="1" min="1">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="addMaterial" class="btn-primary">추가</button>
+                <button id="cancelModal" class="btn-secondary">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 즐겨찾기 모달 -->
+    <div id="favoriteModal" class="modal hidden">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>⭐ 즐겨찾기 목록</h3>
+                <button id="closeFavoriteModal" class="close-btn">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="favoritesList" class="list-container">
+                    <!-- 동적으로 추가될 즐겨찾기 목록 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="closeFavoriteModal2" class="btn-secondary">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 히스토리 모달 -->
+    <div id="historyModal" class="modal hidden">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>📋 검색 히스토리</h3>
+                <button id="closeHistoryModal" class="close-btn">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="historyList" class="list-container">
+                    <!-- 동적으로 추가될 히스토리 목록 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="clearHistory" class="btn-danger">❌ 전체 삭제</button>
+                <button id="closeHistoryModal2" class="btn-secondary">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 템플릿 모달 -->
+    <div id="templatesModal" class="modal hidden">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>📜 조합 템플릿</h3>
+                <button id="closeTemplatesModal" class="close-btn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="template-categories">
+                    <div class="category-tabs">
+                        <button class="category-tab active" data-category="마력룬">🔮 마력 룬</button>
+                        <button class="category-tab" data-category="포션">⚗️ 포션</button>
+                        <button class="category-tab" data-category="강화재료">🔨 강화재료</button>
+                        <button class="category-tab" data-category="요리">🍳 요리</button>
+                        <button class="category-tab" data-category="기타">📦 기타</button>
+                    </div>
+                    <div id="templatesList" class="templates-list">
+                        <!-- 동적으로 추가될 템플릿 목록 -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="closeTemplatesModal2" class="btn-secondary">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery 로컬 파일 (다운로드 필요) -->
+    <script src="jquery-3.6.0.min.js"></script>
+    <script src="popup.js"></script>
+</body>
+</html>

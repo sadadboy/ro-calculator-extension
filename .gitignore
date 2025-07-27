@@ -1,0 +1,37 @@
+# 개발 관련 파일들
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+
+# 임시 파일들
+*.tmp
+*.bak
+*~
+
+# 실행 파일들 (익스텐션과 무관)
+*.exe
+*.msi
+*.dmg
+*.pkg
+
+# Node.js (나중에 사용할 수도 있음)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 패키징 파일들
+*.crx
+*.pem
+dist/
+build/
+
+# 테스트 파일들
+test/
+spec/
+
+# 대용량 파일들
+*.zip
+*.rar
+*.7z

@@ -1,0 +1,255 @@
+// background.js - 백그라운드 스크립트
+
+console.log('🔧 Background Script 시작');
+
+// 메시지 리스너
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    console.log('📨 Background: 메시지 수신', request);
+    
+    if (request.action === 'searchShopData') {
+        handleShopSearch(request, sendResponse);
+        return true; // 비동기 응답을 위해 필요
+    } else if (request.action === 'saveHistory') {
+        handleSaveHistory(request, sendResponse);
+        return true;
+    } else if (request.action === 'getHistory') {
+        handleGetHistory(request, sendResponse);
+        return true;
+    } else if (request.action === 'saveFavorite') {
+        handleSaveFavorite(request, sendResponse);
+        return true;
+    } else if (request.action === 'getFavorites') {
+        handleGetFavorites(request, sendResponse);
+        return true;
+    } else if (request.action === 'deleteFavorite') {
+        handleDeleteFavorite(request, sendResponse);
+        return true;
+    }
+});
+
+// 노점 데이터 검색 처리 (다중 페이지 지원)
+async function handleShopSearch(request, sendResponse) {
+    try {
+        const { serverID, itemName, maxPages = 3 } = request;
+        console.log(`🔍 다중 페이지 검색 시작: ${itemName} (최대 ${maxPages}페이지)`);
+        
+        let allShops = [];
+        let foundExactMatch = false;
+        
+        // 여러 페이지 검색
+        for (let page = 1; page <= maxPages; page++) {
+            console.log(`📄 페이지 ${page} 검색 중...`);
+            
+            const searchUrl = generateSearchUrl(serverID, itemName, page);
+            console.log('🔍 검색 URL:', searchUrl);
+            
+            try {
+                // 새 탭에서 검색 페이지 열기
+                const tab = await chrome.tabs.create({ 
+                    url: searchUrl, 
+                    active: false 
+                });
+                
+                // 페이지 로딩 완료 대기
+                await waitForTabComplete(tab.id);
+                
+                // Content Script에 파싱 요청
+                const result = await chrome.tabs.sendMessage(tab.id, {
+                    action: 'parseShopData',
+                    targetItemName: itemName
+                });
+                
+                // 탭 닫기
+                chrome.tabs.remove(tab.id);
+                
+                if (result && result.data && result.data.shops) {
+                    console.log(`✅ 페이지 ${page} 파싱 완료: ${result.data.shops.length}개 아이템`);
+                    
+                    // 현재 페이지의 상점들을 전체 목록에 추가
+                    allShops = allShops.concat(result.data.shops);
+                    
+                    // 정확한 아이템명 매치가 있는지 확인
+                    if (result.data.shops.length > 0) {
+                        foundExactMatch = true;
+                        console.log(`🎯 페이지 ${page}에서 정확한 매치 발견!`);
+                    }
+                    
+                    // 결과가 없으면 다음 페이지 검색 중단
+                    if (result.data.originalCount === 0) {
+                        console.log(`🔚 페이지 ${page}에 결과가 없음. 검색 종료.`);
+                        break;
+                    }
+                } else {
+                    console.log(`❌ 페이지 ${page} 파싱 실패`);
+                    break;
+                }
+                
+            } catch (pageError) {
+                console.error(`❌ 페이지 ${page} 검색 오류:`, pageError);
+                // 한 페이지 실패해도 계속 진행
+                continue;
+            }
+        }
+        
+        // 가격순 정렬 (낮은 가격부터)
+        allShops.sort((a, b) => a.unitPrice - b.unitPrice);
+        
+        console.log(`🎉 전체 검색 완료: ${allShops.length}개 상점 발견`);
+        
+        const finalResult = {
+            shops: allShops,
+            totalCount: allShops.length,
+            timestamp: new Date().toISOString(),
+            searchPages: Math.min(maxPages, 3) // 실제 검색한 페이지 수
+        };
+        
+        sendResponse({ success: true, data: finalResult });
+        
+    } catch (error) {
+        console.error('❌ 전체 검색 오류:', error);
+        sendResponse({ success: false, error: error.message });
+    }
+}
+
+// 검색 URL 생성
+function generateSearchUrl(serverID, itemName, page = 1) {
+    const encodedItemName = encodeURIComponent(itemName);
+    return `https://ro.gnjoy.com/itemDeal/itemDealList.asp?svrID=${serverID}&itemFullName=${encodedItemName}&itemOrder=&inclusion=&curpage=${page}`;
+}
+
+// 탭 로딩 완료 대기
+function waitForTabComplete(tabId) {
+    return new Promise((resolve) => {
+        const listener = (tabId_, changeInfo) => {
+            if (tabId_ === tabId && changeInfo.status === 'complete') {
+                chrome.tabs.onUpdated.removeListener(listener);
+                // 추가 대기 시간으로 페이지 렌더링 완료 보장
+                setTimeout(resolve, 1500); // 1.5초로 증가
+            }
+        };
+        chrome.tabs.onUpdated.addListener(listener);
+    });
+}
+
+// 익스텐션 설치 시
+chrome.runtime.onInstalled.addListener(() => {
+    console.log('🎉 RO 조합 계산기 설치 완료');
+});
+
+// 히스토리 저장
+async function handleSaveHistory(request, sendResponse) {
+    try {
+        const data = request.data;
+        data.searchedAt = new Date().toISOString();
+        data.id = Date.now().toString();
+        
+        // 기존 히스토리 불러오기
+        const result = await chrome.storage.local.get(['searchHistory']);
+        let history = result.searchHistory || [];
+        
+        // 새 항목을 맨 앞에 추가
+        history.unshift(data);
+        
+        // 최대 50개만 유지
+        if (history.length > 50) {
+            history = history.slice(0, 50);
+        }
+        
+        // 저장
+        await chrome.storage.local.set({ searchHistory: history });
+        
+        console.log('✅ 히스토리 저장 완료:', data.targetItem);
+        sendResponse({ success: true });
+    } catch (error) {
+        console.error('❌ 히스토리 저장 오류:', error);
+        sendResponse({ success: false, error: error.message });
+    }
+}
+
+// 히스토리 불러오기
+async function handleGetHistory(request, sendResponse) {
+    try {
+        const result = await chrome.storage.local.get(['searchHistory']);
+        const history = result.searchHistory || [];
+        
+        console.log(`📃 히스토리 불러오기: ${history.length}개 항목`);
+        sendResponse({ success: true, data: history });
+    } catch (error) {
+        console.error('❌ 히스토리 불러오기 오류:', error);
+        sendResponse({ success: false, error: error.message });
+    }
+}
+
+// 즐겨찾기 저장
+async function handleSaveFavorite(request, sendResponse) {
+    try {
+        const data = request.data;
+        data.savedAt = new Date().toISOString();
+        data.id = Date.now().toString();
+        
+        // 기존 즐겨찾기 불러오기
+        const result = await chrome.storage.local.get(['favorites']);
+        let favorites = result.favorites || [];
+        
+        // 중복 찼크 (대상 아이템명으로)
+        const exists = favorites.some(fav => fav.targetItem === data.targetItem);
+        if (exists) {
+            sendResponse({ success: false, error: '이미 즐겨찾기에 추가된 아이템입니다.' });
+            return;
+        }
+        
+        // 새 항목을 맨 앞에 추가
+        favorites.unshift(data);
+        
+        // 최대 20개만 유지
+        if (favorites.length > 20) {
+            favorites = favorites.slice(0, 20);
+        }
+        
+        // 저장
+        await chrome.storage.local.set({ favorites: favorites });
+        
+        console.log('✅ 즐겨찾기 저장 완료:', data.targetItem);
+        sendResponse({ success: true });
+    } catch (error) {
+        console.error('❌ 즐겨찾기 저장 오류:', error);
+        sendResponse({ success: false, error: error.message });
+    }
+}
+
+// 즐겨찾기 불러오기
+async function handleGetFavorites(request, sendResponse) {
+    try {
+        const result = await chrome.storage.local.get(['favorites']);
+        const favorites = result.favorites || [];
+        
+        console.log(`⭐ 즐겨찾기 불러오기: ${favorites.length}개 항목`);
+        sendResponse({ success: true, data: favorites });
+    } catch (error) {
+        console.error('❌ 즐겨찾기 불러오기 오류:', error);
+        sendResponse({ success: false, error: error.message });
+    }
+}
+
+// 즐겨찾기 삭제
+async function handleDeleteFavorite(request, sendResponse) {
+    try {
+        const { id } = request;
+        
+        // 기존 즐겨찾기 불러오기
+        const result = await chrome.storage.local.get(['favorites']);
+        let favorites = result.favorites || [];
+        
+        // 해당 ID 제거
+        favorites = favorites.filter(fav => fav.id !== id);
+        
+        // 저장
+        await chrome.storage.local.set({ favorites: favorites });
+        
+        console.log('✅ 즐겨찾기 삭제 완료:', id);
+        sendResponse({ success: true });
+    } catch (error) {
+        console.error('❌ 즐겨찾기 삭제 오류:', error);
+        sendResponse({ success: false, error: error.message });
+    }
+}

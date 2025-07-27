@@ -1,0 +1,127 @@
+{
+  "templates": {
+    "마력룬": {
+      "시공의 마력 룬": {
+        "quantity": 16,
+        "craftCost": 50000,
+        "materials": [
+          { "name": "심연의 마력 룬", "count": 5 },
+          { "name": "응고된 마력", "count": 15 },
+          { "name": "오염된 마력", "count": 10 },
+          { "name": "시간의 마력", "count": 3 }
+        ]
+      },
+      "심연의 마력 룬": {
+        "quantity": 20,
+        "craftCost": 30000,
+        "materials": [
+          { "name": "응고된 마력", "count": 10 },
+          { "name": "오염된 마력", "count": 8 },
+          { "name": "불안정한 마력", "count": 5 }
+        ]
+      },
+      "태양의 마력 룬": {
+        "quantity": 10,
+        "craftCost": 45000,
+        "materials": [
+          { "name": "응고된 마력", "count": 12 },
+          { "name": "태양의 기운", "count": 8 },
+          { "name": "빛나는 결정", "count": 6 }
+        ]
+      }
+    },
+    "포션": {
+      "화이트 포션": {
+        "quantity": 100,
+        "craftCost": 500,
+        "materials": [
+          { "name": "빈 포션 병", "count": 1 },
+          { "name": "허브", "count": 2 },
+          { "name": "물", "count": 1 }
+        ]
+      },
+      "파란 포션": {
+        "quantity": 100,
+        "craftCost": 800,
+        "materials": [
+          { "name": "빈 포션 병", "count": 1 },
+          { "name": "파란 허브", "count": 3 },
+          { "name": "물", "count": 1 }
+        ]
+      },
+      "허니": {
+        "quantity": 10,
+        "craftCost": 1000,
+        "materials": [
+          { "name": "벌집", "count": 1 },
+          { "name": "로얄젤리", "count": 2 }
+        ]
+      }
+    },
+    "강화재료": {
+      "오리데오콘": {
+        "quantity": 1,
+        "craftCost": 50000,
+        "materials": [
+          { "name": "오리데오콘 원석", "count": 5 },
+          { "name": "정제수", "count": 10 },
+          { "name": "철", "count": 20 }
+        ]
+      },
+      "엘루니움": {
+        "quantity": 1,
+        "craftCost": 50000,
+        "materials": [
+          { "name": "엘루니움 원석", "count": 5 },
+          { "name": "정제수", "count": 10 },
+          { "name": "철", "count": 20 }
+        ]
+      },
+      "카르니움": {
+        "quantity": 1,
+        "craftCost": 100000,
+        "materials": [
+          { "name": "카르니움 원석", "count": 3 },
+          { "name": "오리데오콘", "count": 1 },
+          { "name": "엘루니움", "count": 1 }
+        ]
+      }
+    },
+    "요리": {
+      "BBQ": {
+        "quantity": 5,
+        "craftCost": 2000,
+        "materials": [
+          { "name": "고기", "count": 3 },
+          { "name": "양념", "count": 1 }
+        ]
+      },
+      "사과 주스": {
+        "quantity": 3,
+        "craftCost": 1500,
+        "materials": [
+          { "name": "사과", "count": 2 },
+          { "name": "설탕", "count": 1 }
+        ]
+      }
+    },
+    "기타": {
+      "트랩": {
+        "quantity": 50,
+        "craftCost": 1000,
+        "materials": [
+          { "name": "철", "count": 1 },
+          { "name": "끈", "count": 1 }
+        ]
+      },
+      "화살": {
+        "quantity": 50,
+        "craftCost": 500,
+        "materials": [
+          { "name": "나무가지", "count": 1 },
+          { "name": "철", "count": 1 }
+        ]
+      }
+    }
+  }
+}
