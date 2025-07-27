@@ -1,6 +1,6 @@
 # RO 조합 계산기 크롬 익스텐션
 
-[![Version](https://img.shields.io/badge/version-1.1.1-blue.svg)](https://github.com/[사용자명]/ro-calculator-extension)
+[![Version](https://img.shields.io/badge/version-1.1.2-blue.svg)](https://github.com/[사용자명]/ro-calculator-extension)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Chrome](https://img.shields.io/badge/chrome-extension-red.svg)](https://chrome.google.com/webstore)
 
@@ -13,6 +13,7 @@
 - 🔍 **실시간 검색**: 공식 아이템거래소에서 실시간 가격 정보 수집
 - 🎯 **정확한 필터링**: 서버별, 판매노점만 필터링하여 정확한 정보 제공
 - 💰 **비용 최적화**: 여러 노점의 가격을 비교하여 최저가 조합 계산
+- 📜 **템플릿 기능**: 자주 사용하는 조합 레시피를 빠르게 불러오기
 - ⭐ **즐겨찾기**: 자주 사용하는 조합 레시피 저장 및 관리
 - 📋 **히스토리**: 모든 검색 기록 자동 저장
 - 📱 **반응형 UI**: 모든 화면 크기에서 최적화된 사용 경험
@@ -30,6 +31,14 @@
 - 수량 부족 시 여러 노점에서 분할 구매 계산
 - 조합비 포함한 총 비용 및 개당 비용 계산
 - 구매 목록 클립보드 복사 기능
+
+### 📜 템플릿 기능
+- 미리 정의된 조합 레시피를 카테고리별로 제공
+  - 룬나이트 룬 스톤 (튜리서드, 아이샤, 페르쓰 등)
+  - 각종 쥐스 (사과, 당근, 바나나, 포도)
+  - 광물 조합 (프라콘, 엠베르타콘, 별의 조각)
+  - 요리 레시피 및 기타 아이템
+- 클릭 한 번으로 레시피 불러오기
 
 ### ⭐ 즐겨찾기 & 📋 히스토리
 - 자주 사용하는 조합 레시피를 즐겨찾기로 저장
@@ -77,6 +86,7 @@ ro-calculator-extension/
 ├── content.js             # 페이지 파싱
 ├── background.js          # 백그라운드 서비스
 ├── styles.css             # 스타일링
+├── recipe-templates.json  # 템플릿 레시피 데이터
 ├── icons/                 # 아이콘 파일들
 └── jquery-3.6.0.min.js   # jQuery 라이브러리
 ```
@@ -92,9 +102,10 @@ ro-calculator-extension/
 - [x] 히스토리 기능
 - [x] 개선된 결과 표시 (재료비, 상태별 색상)
 - [x] 부족/오류 상태 시각적 강조
+- [x] 템플릿 기능 (미리 정의된 레시피)
 - [ ] 추가 서버 지원
 - [ ] 검색 성능 최적화
-- [ ] 더 많은 예시 조합 레시피
+- [ ] 더 많은 템플릿 레시피 추가
 
 ## 🐛 알려진 이슈
 

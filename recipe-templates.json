@@ -1,125 +1,198 @@
 {
   "templates": {
-    "마력룬": {
-      "시공의 마력 룬": {
-        "quantity": 16,
-        "craftCost": 50000,
+    "룬나이트룬": {
+      "튜리서드 룬 스톤": {
+        "quantity": 1,
+        "craftCost": 5000,
         "materials": [
-          { "name": "심연의 마력 룬", "count": 5 },
-          { "name": "응고된 마력", "count": 15 },
-          { "name": "오염된 마력", "count": 10 },
-          { "name": "시간의 마력", "count": 3 }
+          { "name": "룬 원석", "count": 1 },
+          { "name": "엘더의 가지", "count": 1 },
+          { "name": "코볼트의 털", "count": 1 },
+          { "name": "사막 늑대의 발톱", "count": 1 }
         ]
       },
-      "심연의 마력 룬": {
-        "quantity": 20,
-        "craftCost": 30000,
+      "아이샤 룬 스톤": {
+        "quantity": 1,
+        "craftCost": 5000,
         "materials": [
-          { "name": "응고된 마력", "count": 10 },
-          { "name": "오염된 마력", "count": 8 },
-          { "name": "불안정한 마력", "count": 5 }
+          { "name": "룬 원석", "count": 1 },
+          { "name": "엘더의 가지", "count": 1 },
+          { "name": "불타는 심장", "count": 1 }
         ]
       },
-      "태양의 마력 룬": {
-        "quantity": 10,
-        "craftCost": 45000,
+      "페르쓰 룬 스톤": {
+        "quantity": 1,
+        "craftCost": 5000,
         "materials": [
-          { "name": "응고된 마력", "count": 12 },
-          { "name": "태양의 기운", "count": 8 },
-          { "name": "빛나는 결정", "count": 6 }
+          { "name": "룬 원석", "count": 1 },
+          { "name": "엘더의 가지", "count": 1 },
+          { "name": "빛의 알갱이", "count": 1 },
+          { "name": "얽힌 사슬", "count": 1 },
+          { "name": "드래곤의 이빨", "count": 1 }
+        ]
+      },
+      "하갈라즈 룬 스톤": {
+        "quantity": 1,
+        "craftCost": 5000,
+        "materials": [
+          { "name": "룬 원석", "count": 1 },
+          { "name": "엘더의 가지", "count": 1 },
+          { "name": "둥근 껍질", "count": 1 },
+          { "name": "드래곤의 껍질", "count": 1 }
+        ]
+      },
+      "에이시르 룬 스톤": {
+        "quantity": 1,
+        "craftCost": 5000,
+        "materials": [
+          { "name": "룬 원석", "count": 1 },
+          { "name": "엘더의 가지", "count": 1 },
+          { "name": "빛의 알갱이", "count": 1 },
+          { "name": "오우거의 이빨", "count": 1 }
         ]
       }
     },
     "포션": {
-      "화이트 포션": {
-        "quantity": 100,
-        "craftCost": 500,
+      "사과 쥐스": {
+        "quantity": 1,
+        "craftCost": 50,
         "materials": [
-          { "name": "빈 포션 병", "count": 1 },
-          { "name": "허브", "count": 2 },
-          { "name": "물", "count": 1 }
+          { "name": "사과", "count": 1 },
+          { "name": "우유", "count": 1 },
+          { "name": "조합용 키트", "count": 1 }
         ]
       },
-      "파란 포션": {
-        "quantity": 100,
-        "craftCost": 800,
+      "당근 쥐스": {
+        "quantity": 1,
+        "craftCost": 50,
         "materials": [
-          { "name": "빈 포션 병", "count": 1 },
-          { "name": "파란 허브", "count": 3 },
-          { "name": "물", "count": 1 }
+          { "name": "당근", "count": 1 },
+          { "name": "우유", "count": 1 },
+          { "name": "조합용 키트", "count": 1 }
         ]
       },
-      "허니": {
-        "quantity": 10,
-        "craftCost": 1000,
+      "바나나 쥐스": {
+        "quantity": 1,
+        "craftCost": 50,
         "materials": [
-          { "name": "벌집", "count": 1 },
-          { "name": "로얄젤리", "count": 2 }
+          { "name": "바나나", "count": 1 },
+          { "name": "우유", "count": 1 },
+          { "name": "조합용 키트", "count": 1 }
+        ]
+      },
+      "포도 쥐스": {
+        "quantity": 1,
+        "craftCost": 50,
+        "materials": [
+          { "name": "포도", "count": 1 },
+          { "name": "우유", "count": 1 },
+          { "name": "조합용 키트", "count": 1 }
         ]
       }
     },
-    "강화재료": {
-      "오리데오콘": {
+    "광물조합": {
+      "프라콘": {
         "quantity": 1,
-        "craftCost": 50000,
+        "craftCost": 500,
         "materials": [
-          { "name": "오리데오콘 원석", "count": 5 },
-          { "name": "정제수", "count": 10 },
-          { "name": "철", "count": 20 }
+          { "name": "프라콘 조각", "count": 10 }
         ]
       },
-      "엘루니움": {
+      "엠베르타콘": {
         "quantity": 1,
-        "craftCost": 50000,
+        "craftCost": 500,
         "materials": [
-          { "name": "엘루니움 원석", "count": 5 },
-          { "name": "정제수", "count": 10 },
-          { "name": "철", "count": 20 }
+          { "name": "엠베르타콘 조각", "count": 10 }
         ]
       },
-      "카르니움": {
+      "별의 조각": {
         "quantity": 1,
-        "craftCost": 100000,
+        "craftCost": 1000,
         "materials": [
-          { "name": "카르니움 원석", "count": 3 },
-          { "name": "오리데오콘", "count": 1 },
-          { "name": "엘루니움", "count": 1 }
+          { "name": "별의 가루", "count": 10 }
+        ]
+      },
+      "성스러운 결정": {
+        "quantity": 1,
+        "craftCost": 5000,
+        "materials": [
+          { "name": "크리스탈 블루", "count": 1 },
+          { "name": "녹색 아가베", "count": 1 },
+          { "name": "바람의 원형", "count": 1 },
+          { "name": "빨간 피", "count": 1 }
         ]
       }
     },
     "요리": {
-      "BBQ": {
-        "quantity": 5,
-        "craftCost": 2000,
+      "맛있는 에비 구이": {
+        "quantity": 1,
+        "craftCost": 1000,
         "materials": [
-          { "name": "고기", "count": 3 },
-          { "name": "양념", "count": 1 }
+          { "name": "에비 10미", "count": 1 },
+          { "name": "염료", "count": 1 },
+          { "name": "레몬", "count": 1 },
+          { "name": "오레인지", "count": 1 }
         ]
       },
-      "사과 주스": {
-        "quantity": 3,
-        "craftCost": 1500,
+      "프레츠엘": {
+        "quantity": 1,
+        "craftCost": 500,
         "materials": [
-          { "name": "사과", "count": 2 },
-          { "name": "설탕", "count": 1 }
+          { "name": "찹쌀가루", "count": 20 },
+          { "name": "우유", "count": 15 },
+          { "name": "계란", "count": 5 },
+          { "name": "희고 끌적한 액체", "count": 2 }
+        ]
+      },
+      "마스터즈 통조림": {
+        "quantity": 1,
+        "craftCost": 2000,
+        "materials": [
+          { "name": "동물의 고기", "count": 10 },
+          { "name": "루나틱", "count": 1 },
+          { "name": "황갈색 약초", "count": 3 },
+          { "name": "화이트 슬림 포션", "count": 2 }
         ]
       }
     },
     "기타": {
-      "트랩": {
-        "quantity": 50,
-        "craftCost": 1000,
+      "성수": {
+        "quantity": 1,
+        "craftCost": 200,
         "materials": [
-          { "name": "철", "count": 1 },
-          { "name": "끈", "count": 1 }
+          { "name": "빈병", "count": 1 },
+          { "name": "물", "count": 1 }
         ]
       },
-      "화살": {
-        "quantity": 50,
+      "독병": {
+        "quantity": 1,
+        "craftCost": 300,
+        "materials": [
+          { "name": "빈병", "count": 1 },
+          { "name": "독가루", "count": 1 },
+          { "name": "벌침", "count": 1 }
+        ]
+      },
+      "산성병": {
+        "quantity": 1,
         "craftCost": 500,
         "materials": [
-          { "name": "나무가지", "count": 1 },
-          { "name": "철", "count": 1 }
+          { "name": "빈병", "count": 1 },
+          { "name": "불멸의 심장", "count": 1 }
+        ]
+      },
+      "원석 엘루니움": {
+        "quantity": 1,
+        "craftCost": 2000,
+        "materials": [
+          { "name": "엘루니움", "count": 5 }
+        ]
+      },
+      "원석 오리데오콘": {
+        "quantity": 1,
+        "craftCost": 2000,
+        "materials": [
+          { "name": "오리데오콘", "count": 5 }
         ]
       }
     }

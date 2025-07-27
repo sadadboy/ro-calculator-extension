@@ -53,14 +53,60 @@ async function handleShopSearch(request, sendResponse) {
                 // 페이지 로딩 완료 대기
                 await waitForTabComplete(tab.id);
                 
+                // Content Script가 준비되었는지 확인
+                let isContentScriptReady = false;
+                for (let i = 0; i < 5; i++) { // 최대 5번 시도
+                    try {
+                        await chrome.tabs.sendMessage(tab.id, { action: 'ping' });
+                        isContentScriptReady = true;
+                        break;
+                    } catch (e) {
+                        console.log(`⏰ Content Script 대기 중... (${i + 1}/5)`);
+                        await new Promise(resolve => setTimeout(resolve, 1000)); // 1초 대기
+                    }
+                }
+                
+                if (!isContentScriptReady) {
+                    console.error(`❌ 페이지 ${page} Content Script가 준비되지 않음`);
+                    try {
+                        await chrome.tabs.remove(tab.id);
+                    } catch (removeError) {
+                        console.error('탭 제거 오류:', removeError);
+                    }
+                    continue;
+                }
+                
                 // Content Script에 파싱 요청
-                const result = await chrome.tabs.sendMessage(tab.id, {
-                    action: 'parseShopData',
-                    targetItemName: itemName
-                });
+                let result;
+                try {
+                    result = await chrome.tabs.sendMessage(tab.id, {
+                        action: 'parseShopData',
+                        targetItemName: itemName
+                    });
+                } catch (sendError) {
+                    console.error(`❌ 페이지 ${page} content script 통신 오류:`, sendError);
+                    // 탭 닫기
+                    try {
+                        await chrome.tabs.remove(tab.id);
+                    } catch (removeError) {
+                        console.error('탭 제거 오류:', removeError);
+                    }
+                    
+                    // Service Worker 오류일 경우 다음 페이지로 계속
+                    if (sendError.message.includes('No SW') || sendError.message.includes('Could not establish connection')) {
+                        console.log(`⚠️ 페이지 ${page} 건너뛰고 계속...`);
+                        continue;
+                    }
+                    // 다른 오류의 경우 중단
+                    throw sendError;
+                }
                 
                 // 탭 닫기
-                chrome.tabs.remove(tab.id);
+                try {
+                    await chrome.tabs.remove(tab.id);
+                } catch (removeError) {
+                    console.error('탭 제거 오류:', removeError);
+                }
                 
                 if (result && result.data && result.data.shops) {
                     console.log(`✅ 페이지 ${page} 파싱 완료: ${result.data.shops.length}개 아이템`);
@@ -119,12 +165,28 @@ function generateSearchUrl(serverID, itemName, page = 1) {
 
 // 탭 로딩 완료 대기
 function waitForTabComplete(tabId) {
-    return new Promise((resolve) => {
-        const listener = (tabId_, changeInfo) => {
-            if (tabId_ === tabId && changeInfo.status === 'complete') {
-                chrome.tabs.onUpdated.removeListener(listener);
-                // 추가 대기 시간으로 페이지 렌더링 완료 보장
-                setTimeout(resolve, 1500); // 1.5초로 증가
+    return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+            chrome.tabs.onUpdated.removeListener(listener);
+            console.error('⚠️ 탭 로딩 타임아웃');
+            resolve(); // reject 대신 resolve로 계속 진행
+        }, 10000); // 10초 타임아웃
+        
+        const listener = (tabId_, changeInfo, tab) => {
+            if (tabId_ === tabId) {
+                if (changeInfo.status === 'complete') {
+                    clearTimeout(timeout);
+                    chrome.tabs.onUpdated.removeListener(listener);
+                    // 추가 대기 시간으로 페이지 렌더링 완료 보장
+                    setTimeout(resolve, 2000); // 2초로 증가
+                }
+                // 오류 발생 시 처리
+                else if (tab && tab.status === 'unloaded') {
+                    clearTimeout(timeout);
+                    chrome.tabs.onUpdated.removeListener(listener);
+                    console.error('❌ 탭이 unloaded 상태');
+                    resolve(); // 계속 진행
+                }
             }
         };
         chrome.tabs.onUpdated.addListener(listener);
@@ -134,6 +196,29 @@ function waitForTabComplete(tabId) {
 // 익스텐션 설치 시
 chrome.runtime.onInstalled.addListener(() => {
     console.log('🎉 RO 조합 계산기 설치 완료');
+    
+    // 초기 스토리지 설정
+    chrome.storage.local.get(['searchHistory', 'favorites'], (result) => {
+        const updates = {};
+        if (!result.searchHistory) {
+            updates.searchHistory = [];
+            console.log('📦 검색 히스토리 초기화');
+        }
+        if (!result.favorites) {
+            updates.favorites = [];
+            console.log('📦 즐겨찾기 초기화');
+        }
+        
+        if (Object.keys(updates).length > 0) {
+            chrome.storage.local.set(updates, () => {
+                if (chrome.runtime.lastError) {
+                    console.error('❌ 스토리지 초기화 오류:', chrome.runtime.lastError);
+                } else {
+                    console.log('✅ 스토리지 초기화 완료');
+                }
+            });
+        }
+    });
 });
 
 // 히스토리 저장

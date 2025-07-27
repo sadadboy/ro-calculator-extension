@@ -67,9 +67,6 @@ class ROCalculatorApp {
         // 히스토리 버튼
         $('#historyBtn').click(() => this.showHistory());
         
-        // 템플릿 버튼
-        $('#templatesBtn').click(() => this.showTemplates());
-        
         // 즐겨찾기 저장 버튼
         $('#saveFavoriteBtn').click(() => this.saveFavorite());
         
@@ -101,6 +98,9 @@ class ROCalculatorApp {
             }
         });
         
+        // 템플릿 버튼
+        $('#templatesBtn').click(() => this.showTemplates());
+        
         // 템플릿 모달
         $('#closeTemplatesModal, #closeTemplatesModal2').click(() => this.hideTemplatesModal());
         $('#templatesModal').click((e) => {
@@ -108,6 +108,16 @@ class ROCalculatorApp {
                 this.hideTemplatesModal();
             }
         });
+        
+        // 디버깅용 테스트 버튼 (개발 중에만 활성화)
+        if (window.location.hostname === 'localhost' || window.location.protocol === 'chrome-extension:') {
+            // 테스트 히스토리 생성 (Ctrl+Shift+H)
+            $(document).keydown((e) => {
+                if (e.ctrlKey && e.shiftKey && e.which === 72) { // Ctrl+Shift+H
+                    this.createTestHistory();
+                }
+            });
+        }
     }
 
     // 저장된 데이터 로드
@@ -818,12 +828,20 @@ class ROCalculatorApp {
 
     // 히스토리 표시
     showHistory() {
+        console.log('📋 히스토리 버튼 클릭됨!'); // 디버깅
+        
         chrome.runtime.sendMessage({ action: 'getHistory' }, (response) => {
+            console.log('📋 히스토리 응답:', response); // 디버깅
+            
             if (response && response.success) {
                 const history = response.data;
+                console.log('📋 히스토리 데이터:', history); // 디버깅
+                
                 this.renderHistoryList(history);
                 $('#historyModal').removeClass('hidden');
+                console.log('📋 히스토리 모달 표시 완료!'); // 디버깅
             } else {
+                console.error('📋 히스토리 불러오기 실패:', response); // 디버깅
                 alert('히스토리를 불러오는데 실패했습니다.');
             }
         });
@@ -840,10 +858,36 @@ class ROCalculatorApp {
         }
         
         history.forEach((item, index) => {
-            const searchDate = new Date(item.searchedAt).toLocaleDateString('ko-KR');
-            const serverName = this.getServerName(item.serverID);
-            const materialsPreview = item.materials.map(m => m.name).slice(0, 3).join(', ');
-            const moreCount = item.materials.length > 3 ? ` 외 ${item.materials.length - 3}개` : '';
+            // 날짜 처리 (searchedAt 또는 timestamp)
+            let searchDate = '날짜 없음';
+            if (item.searchedAt) {
+                searchDate = new Date(item.searchedAt).toLocaleDateString('ko-KR');
+            } else if (item.timestamp) {
+                // timestamp가 객체인 경우와 문자열인 경우 모두 처리
+                const timestampValue = typeof item.timestamp === 'object' ? item.timestamp.value || item.timestamp : item.timestamp;
+                if (timestampValue) {
+                    searchDate = new Date(timestampValue).toLocaleDateString('ko-KR');
+                }
+            }
+            
+            // 서버명 처리
+            const serverName = this.getServerName(item.serverID || '');
+            
+            // 목표 아이템명 처리
+            const targetItem = item.targetItem || '알수없는 아이템';
+            
+            // 수량 처리
+            const quantity = item.quantity || 1;
+            
+            // 조합비 처리 (craftCost 또는 totalCost)
+            const craftCost = item.craftCost !== undefined ? item.craftCost : (item.totalCost || 0);
+            
+            // materials가 없는 경우를 처리
+            const materials = item.materials || item.details || [];
+            const materialsPreview = materials.length > 0 
+                ? materials.map(m => m.name || '알수없는재료').slice(0, 3).join(', ')
+                : '재료 정보 없음';
+            const moreCount = materials.length > 3 ? ` 외 ${materials.length - 3}개` : '';
             
             const $item = $(`
                 <div class="list-item clickable" data-index="${index}">
@@ -851,12 +895,12 @@ class ROCalculatorApp {
                         <button class="btn-small-icon btn-load" data-action="load" data-index="${index}">불러오기</button>
                     </div>
                     <div class="list-item-header">
-                        <div class="list-item-title">${item.targetItem} (${item.quantity}개)</div>
+                        <div class="list-item-title">${targetItem} (${quantity}개)</div>
                         <div class="list-item-date">${searchDate}</div>
                     </div>
                     <div class="list-item-details">
                         <span class="list-item-server">${serverName}</span>
-                        조합비: ${item.craftCost.toLocaleString()}제니
+                        조합비: ${craftCost.toLocaleString()}제니
                     </div>
                     <div class="materials-preview">
                         <strong>재료:</strong> ${materialsPreview}${moreCount}
@@ -884,12 +928,22 @@ class ROCalculatorApp {
 
     // 히스토리 불러오기
     loadHistory(historyItem) {
-        $('#serverSelect').val(historyItem.serverID);
-        $('#targetItem').val(historyItem.targetItem);
-        $('#quantity').val(historyItem.quantity);
-        $('#craftCost').val(historyItem.craftCost);
+        // 서버ID 처리
+        $('#serverSelect').val(historyItem.serverID || '129');
         
-        this.materials = [...historyItem.materials];
+        // 목표 아이템 처리
+        $('#targetItem').val(historyItem.targetItem || '');
+        
+        // 수량 처리
+        $('#quantity').val(historyItem.quantity || 1);
+        
+        // 조합비 처리 (craftCost 또는 totalCost)
+        const craftCost = historyItem.craftCost !== undefined ? historyItem.craftCost : (historyItem.totalCost || 0);
+        $('#craftCost').val(craftCost);
+        
+        // materials가 없는 경우를 처리
+        const materials = historyItem.materials || historyItem.details || [];
+        this.materials = [...materials];
         this.renderMaterialsList();
         this.saveCurrentData();
         
@@ -910,6 +964,58 @@ class ROCalculatorApp {
     // 히스토리 모달 숨기기
     hideHistoryModal() {
         $('#historyModal').addClass('hidden');
+    }
+    
+    // 디버깅용 테스트 히스토리 생성
+    createTestHistory() {
+        const testHistories = [
+            {
+                serverID: '129',
+                targetItem: '시공의 마력 룬',
+                quantity: 16,
+                craftCost: 50000,
+                materials: [
+                    { name: '심연의 마력 룬', count: 5 },
+                    { name: '응고된 마력', count: 15 }
+                ],
+                searchedAt: new Date().toISOString(),
+                id: Date.now().toString() + '_1'
+            },
+            {
+                serverID: '229',
+                targetItem: '고대의 마력 룬',
+                quantity: 8,
+                craftCost: 30000,
+                materials: [
+                    { name: '마력의 결정', count: 3 },
+                    { name: '오염된 마력', count: 10 }
+                ],
+                searchedAt: new Date(Date.now() - 3600000).toISOString(),
+                id: Date.now().toString() + '_2'
+            },
+            {
+                serverID: '129',
+                targetItem: '시간의 마력 룬',
+                quantity: 5,
+                craftCost: 25000,
+                materials: [
+                    { name: '여명의 거울', count: 2 },
+                    { name: '아르가나 대장장이의 밤', count: 1 }
+                ],
+                searchedAt: new Date(Date.now() - 7200000).toISOString(),
+                id: Date.now().toString() + '_3'
+            }
+        ];
+        
+        chrome.storage.local.set({ searchHistory: testHistories }, () => {
+            console.log('🧪 테스트 히스토리 생성 완료!');
+            alert('🧪 테스트 히스토리가 생성되었습니다!\n이제 히스토리 버튼을 눌러보세요.');
+        });
+    }
+
+    // 딜레이 함수
+    delay(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
     }
 
     // 히스토리에 저장
@@ -960,9 +1066,110 @@ class ROCalculatorApp {
     hideResults() {
         $('#results').addClass('hidden');
     }
-
-    // 딜레이 함수
-    delay(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
+    
+    // 템플릿 보이기
+    showTemplates() {
+        console.log('📜 템플릿 모달 열기');
+        
+        // 템플릿 데이터 로드
+        fetch('recipe-templates.json')
+            .then(response => response.json())
+            .then(data => {
+                this.templates = data.templates;
+                this.renderTemplatesCategories();
+                $('#templatesModal').removeClass('hidden');
+            })
+            .catch(error => {
+                console.error('템플릿 로드 오류:', error);
+                alert('템플릿을 불러오는데 실패했습니다.');
+            });
+    }
+    
+    // 템플릿 카테고리 렌더링
+    renderTemplatesCategories() {
+        // 카테고리 탭 이벤트 설정
+        $('.category-tab').off('click').on('click', (e) => {
+            const category = $(e.target).data('category');
+            
+            // 탭 활성화 상태 변경
+            $('.category-tab').removeClass('active');
+            $(e.target).addClass('active');
+            
+            // 해당 카테고리 템플릿 표시
+            this.renderTemplatesList(category);
+        });
+        
+        // 기본으로 룬나이트룬 표시
+        this.renderTemplatesList('룬나이트룬');
+    }
+    
+    // 템플릿 목록 렌더링
+    renderTemplatesList(category) {
+        const $list = $('#templatesList');
+        $list.empty();
+        
+        const categoryTemplates = this.templates[category];
+        if (!categoryTemplates || Object.keys(categoryTemplates).length === 0) {
+            $list.append('<div class="empty-list">해당 카테고리에 템플릿이 없습니다.</div>');
+            return;
+        }
+        
+        Object.entries(categoryTemplates).forEach(([itemName, template]) => {
+            const materialsPreview = template.materials.map(m => `${m.name}(${m.count})`).slice(0, 3).join(', ');
+            const moreCount = template.materials.length > 3 ? ` 외 ${template.materials.length - 3}개` : '';
+            
+            const $item = $(`
+                <div class="template-item clickable" data-name="${itemName}" data-category="${category}">
+                    <div class="template-header">
+                        <div class="template-title">${itemName}</div>
+                        <div class="template-quantity">${template.quantity}개</div>
+                    </div>
+                    <div class="template-details">
+                        <span class="template-cost">조합비: ${template.craftCost.toLocaleString()}제니</span>
+                    </div>
+                    <div class="materials-preview">
+                        <strong>재료:</strong> ${materialsPreview}${moreCount}
+                    </div>
+                </div>
+            `);
+            
+            $list.append($item);
+        });
+        
+        // 클릭 이벤트 처리
+        $('.template-item').off('click').on('click', (e) => {
+            const $item = $(e.currentTarget);
+            const itemName = $item.data('name');
+            const category = $item.data('category');
+            this.loadTemplate(category, itemName);
+        });
+    }
+    
+    // 템플릿 불러오기
+    loadTemplate(category, itemName) {
+        const template = this.templates[category][itemName];
+        if (!template) return;
+        
+        // 기본 작성 폼에 값 설정
+        $('#targetItem').val(itemName);
+        $('#quantity').val(template.quantity);
+        $('#craftCost').val(template.craftCost);
+        
+        // 재료 목록 설정
+        this.materials = [...template.materials];
+        this.renderMaterialsList();
+        
+        // 현재 데이터 저장
+        this.saveCurrentData();
+        
+        // 모달 닫기
+        this.hideTemplatesModal();
+        
+        alert(`✅ "${itemName}" 템플릿이 불러와졌습니다!`);
+    }
+    
+    // 템플릿 모달 숨기기
+    hideTemplatesModal() {
+        $('#templatesModal').addClass('hidden');
     }
 }

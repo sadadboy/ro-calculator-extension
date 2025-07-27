@@ -15,6 +15,12 @@ class ROShopParser {
         chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             console.log('📨 Content Script: 메시지 수신:', request);
             
+            // ping 응답 (준비 확인용)
+            if (request.action === 'ping') {
+                sendResponse({success: true, message: 'Content Script Ready'});
+                return true;
+            }
+            
             if (request.action === 'parseShopData') {
                 const targetItemName = request.targetItemName || null;
                 console.log('🔍 Content Script: 파싱 시작 for', targetItemName);
