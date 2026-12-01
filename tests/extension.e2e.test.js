@@ -103,3 +103,22 @@ test('확장 아이콘은 팝업 대신 사이드 패널을 연다', async () =>
     await ext.close();
   }
 });
+
+test('가격은 개당 가격으로 보고, 싼 노점부터 나눠 사서 총비용을 계산한다', async () => {
+  // 묶음 총액으로 잘못 해석하면 A(10개, 300)가 개당 30으로 더 싸 보인다
+  const shops = [
+    shop({ shopName: 'A 노점', quantity: 10, price: 300 }),
+    shop({ shopName: 'B 노점', quantity: 1, price: 100 }),
+  ];
+  const ext = await launchExtension({ shops });
+  try {
+    await ext.setStorage({ lastSearch: SAVED_SEARCH }); // 엘루니움 2개 필요
+    const page = await ext.openPanel();
+    await runSearch(page);
+    const purchases = await page.locator('.shop-item .shop-name').allTextContents();
+    assert.deepEqual(purchases.map((s) => s.trim()), ['B 노점', 'A 노점']);
+    assert.match(await page.locator('.total-cost').textContent(), /400/);
+  } finally {
+    await ext.close();
+  }
+});

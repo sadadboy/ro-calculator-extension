@@ -16,7 +16,10 @@ function startFakeMarket(shops) {
       cert: fs.readFileSync(path.join(FIXTURES, 'test-only-cert.pem')),
     },
     (req, res) => {
-      const html = req.url.includes('itemDealList.asp') ? renderDealListPage(shops) : renderBlankPage();
+      const url = new URL(req.url, 'https://ro.gnjoy.com');
+      // 실제 사이트처럼 1페이지에만 결과가 있고, 그 뒤 페이지는 빈 목록을 돌려준다
+      const pageShops = url.searchParams.get('curpage') === '1' ? shops : [];
+      const html = url.pathname.endsWith('itemDealList.asp') ? renderDealListPage(pageShops) : renderBlankPage();
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(html);
     },

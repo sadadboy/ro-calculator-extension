@@ -463,12 +463,12 @@ class ROCalculatorApp {
                 if (remainingQuantity <= 0) break;
                 
                 const buyQuantity = Math.min(remainingQuantity, shop.quantity);
-                const cost = shop.price * buyQuantity; // 🔥 price 사용 (전체 가격)
+                const cost = shop.price * buyQuantity; // price는 거래소의 개당 가격
                 
                 purchases.push({
                     shopName: shop.shopName,
                     quantity: buyQuantity,
-                    unitPrice: shop.price, // 🔥 price를 개당 가격으로 사용
+                    unitPrice: shop.price,
                     totalPrice: cost
                 });
                 

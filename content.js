@@ -67,7 +67,7 @@ class ROShopParser {
                 }
             }
 
-            // 단가 기준으로 정렬 (낮은 가격부터) - 🔥 price 사용
+            // 거래소 가격 칸은 개당 가격이므로 price로 정렬 (낮은 가격부터)
             filteredShops.sort((a, b) => a.price - b.price);
 
             console.log(`파싱 완료: 원본 ${allShops.length}개, 필터링 후 ${filteredShops.length}개`);
@@ -202,7 +202,6 @@ class ROShopParser {
                 itemImage: itemImage,
                 quantity: quantity,
                 price: price,
-                unitPrice: quantity > 0 ? Math.round(price / quantity) : price,
                 shopType: shopType,
                 shopName: shopName,
                 detailInfo: detailInfo,
