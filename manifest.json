@@ -5,15 +5,19 @@
   "description": "라그나로크 온라인 조합 최저가 자동 계산기",
 
   "permissions": [
-    "storage"
+    "storage",
+    "sidePanel"
   ],
   
   "host_permissions": [
     "https://ro.gnjoy.com/*"
   ],
   
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+
   "action": {
-    "default_popup": "popup.html",
     "default_title": "RO 조합 계산기",
     "default_icon": {
       "16": "icons/icon16.png",

@@ -2,6 +2,10 @@
 
 console.log('🔧 Background Script 시작');
 
+// 확장 아이콘을 누르면 사이드 패널을 연다 (팝업과 달리 탭을 옮겨도 닫히지 않음)
+chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
+    .catch((error) => console.error('❌ 사이드 패널 설정 오류:', error));
+
 // 검색 페이지 안의 iframe(광고 등)이 먼저 빈 결과로 응답하지 않도록 최상위 프레임에만 보낸다
 const TOP_FRAME = { frameId: 0 };
 
