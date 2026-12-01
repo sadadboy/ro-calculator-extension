@@ -144,8 +144,8 @@ async function handleShopSearch(request, sendResponse) {
             }
         }
         
-        // 가격순 정렬 (낮은 가격부터)
-        allShops.sort((a, b) => a.unitPrice - b.unitPrice);
+        // 개당 가격순 정렬 (낮은 가격부터)
+        allShops.sort((a, b) => a.price - b.price);
         
         console.log(`🎉 전체 검색 완료: ${allShops.length}개 상점 발견`);
         
