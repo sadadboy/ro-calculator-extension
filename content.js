@@ -286,14 +286,6 @@ class ROShopParser {
     }
 }
 
-// 페이지 로드 완료 후 파서 인스턴스 생성
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        new ROShopParser();
-    });
-} else {
-    new ROShopParser();
-}
-
-// 디버깅용 전역 함수
-window.roParser = new ROShopParser();
+// 메시지 리스너가 중복 등록되지 않도록 인스턴스는 하나만 만든다
+// (document_end에 주입되므로 DOM은 이미 준비된 상태)
+new ROShopParser();

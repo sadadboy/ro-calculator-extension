@@ -27,9 +27,6 @@ yarn-error.log*
 dist/
 build/
 
-# 테스트 파일들
-test/
-spec/
 
 # 대용량 파일들
 *.zip

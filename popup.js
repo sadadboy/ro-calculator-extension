@@ -17,6 +17,17 @@ $(document).ready(function() {
     }
 });
 
+// 사용자 입력·저장 데이터·거래소에서 읽은 문자열을 HTML에 넣기 전에 이스케이프한다
+// (노점 이름은 다른 플레이어가 정하는 값이라 태그가 섞여 있을 수 있음)
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 class ROCalculatorApp {
     constructor() {
         console.log('🟢 ROCalculatorApp constructor 시작!');
@@ -34,10 +45,7 @@ class ROCalculatorApp {
             
             this.loadSavedData();
             console.log('🟢 loadSavedData() 완료!');
-            
-            this.setupExampleData();
-            console.log('🟢 setupExampleData() 완료!');
-            
+
             console.log('🟢 init() 전체 완료!');
         } catch (error) {
             console.error('🚨 init() 오류:', error);
@@ -108,16 +116,6 @@ class ROCalculatorApp {
                 this.hideTemplatesModal();
             }
         });
-        
-        // 디버깅용 테스트 버튼 (개발 중에만 활성화)
-        if (window.location.hostname === 'localhost' || window.location.protocol === 'chrome-extension:') {
-            // 테스트 히스토리 생성 (Ctrl+Shift+H)
-            $(document).keydown((e) => {
-                if (e.ctrlKey && e.shiftKey && e.which === 72) { // Ctrl+Shift+H
-                    this.createTestHistory();
-                }
-            });
-        }
     }
 
     // 저장된 데이터 로드
@@ -136,24 +134,6 @@ class ROCalculatorApp {
                 }
             }
         });
-    }
-
-    // 개발용 예시 데이터
-    setupExampleData() {
-        if (this.materials.length === 0) {
-            $('#targetItem').val('시공의 마력 룬');
-            $('#quantity').val('16');
-            $('#craftCost').val('50000');
-            
-            this.materials = [
-                { name: '심연의 마력 룬', count: 5 },
-                { name: '응고된 마력', count: 15 },
-                { name: '오염된 마력', count: 10 },
-                { name: '시간의 마력', count: 3 }
-            ];
-            
-            this.renderMaterialsList();
-        }
     }
 
     // 재료 추가 모달 표시
@@ -208,7 +188,7 @@ class ROCalculatorApp {
             const $item = $(`
                 <div class="material-item">
                     <div class="material-info">
-                        <div class="material-name">${material.name}</div>
+                        <div class="material-name">${escapeHtml(material.name)}</div>
                         <div class="material-count">개당 ${material.count.toLocaleString()}개 필요</div>
                     </div>
                     <button class="remove-material" data-index="${index}">×</button>
@@ -567,7 +547,7 @@ class ROCalculatorApp {
             if (hasError) {
                 headerClass += ' material-error';
                 statusIcon = '❌';
-                statusText = ` - ${data.error}`;
+                statusText = ` - ${escapeHtml(data.error)}`;
             } else if (hasShortfall) {
                 headerClass += ' material-warning';
                 statusIcon = '⚠️';
@@ -578,7 +558,7 @@ class ROCalculatorApp {
                 <div class="${headerClass}">
                     <div class="material-result-header">
                         <div class="material-title">
-                            ${statusIcon} ${materialName} (${data.needQuantity.toLocaleString()}개 필요)
+                            ${statusIcon} ${escapeHtml(materialName)} (${data.needQuantity.toLocaleString()}개 필요)
                             ${statusText}
                         </div>
                         <div class="material-cost">
@@ -594,7 +574,7 @@ class ROCalculatorApp {
                         <div class="shop-item">
                             <div class="shop-info">
                                 <div class="shop-quantity">${purchase.quantity.toLocaleString()}개 × ${purchase.unitPrice.toLocaleString()}제니</div>
-                                <div class="shop-name">${purchase.shopName}</div>
+                                <div class="shop-name">${escapeHtml(purchase.shopName)}</div>
                             </div>
                             <div class="shop-price">${purchase.totalPrice.toLocaleString()}제니</div>
                         </div>
@@ -618,7 +598,7 @@ class ROCalculatorApp {
                     <div class="shop-item error-item">
                         <div class="shop-info">
                             <div class="shop-quantity">❌ 검색 실패</div>
-                            <div class="shop-name">${data.error}</div>
+                            <div class="shop-name">${escapeHtml(data.error)}</div>
                         </div>
                         <div class="shop-price">-</div>
                     </div>
@@ -753,7 +733,7 @@ class ROCalculatorApp {
                         <button class="btn-small-icon btn-delete" data-action="delete" data-id="${fav.id}">삭제</button>
                     </div>
                     <div class="list-item-header">
-                        <div class="list-item-title">${fav.targetItem} (${fav.quantity}개)</div>
+                        <div class="list-item-title">${escapeHtml(fav.targetItem)} (${escapeHtml(fav.quantity)}개)</div>
                         <div class="list-item-date">${savedDate}</div>
                     </div>
                     <div class="list-item-details">
@@ -761,7 +741,7 @@ class ROCalculatorApp {
                         조합비: ${fav.craftCost.toLocaleString()}제니
                     </div>
                     <div class="materials-preview">
-                        <strong>재료:</strong> ${materialsPreview}${moreCount}
+                        <strong>재료:</strong> ${escapeHtml(materialsPreview)}${moreCount}
                     </div>
                 </div>
             `);
@@ -895,7 +875,7 @@ class ROCalculatorApp {
                         <button class="btn-small-icon btn-load" data-action="load" data-index="${index}">불러오기</button>
                     </div>
                     <div class="list-item-header">
-                        <div class="list-item-title">${targetItem} (${quantity}개)</div>
+                        <div class="list-item-title">${escapeHtml(targetItem)} (${escapeHtml(quantity)}개)</div>
                         <div class="list-item-date">${searchDate}</div>
                     </div>
                     <div class="list-item-details">
@@ -903,7 +883,7 @@ class ROCalculatorApp {
                         조합비: ${craftCost.toLocaleString()}제니
                     </div>
                     <div class="materials-preview">
-                        <strong>재료:</strong> ${materialsPreview}${moreCount}
+                        <strong>재료:</strong> ${escapeHtml(materialsPreview)}${moreCount}
                     </div>
                 </div>
             `);
@@ -966,53 +946,6 @@ class ROCalculatorApp {
         $('#historyModal').addClass('hidden');
     }
     
-    // 디버깅용 테스트 히스토리 생성
-    createTestHistory() {
-        const testHistories = [
-            {
-                serverID: '129',
-                targetItem: '시공의 마력 룬',
-                quantity: 16,
-                craftCost: 50000,
-                materials: [
-                    { name: '심연의 마력 룬', count: 5 },
-                    { name: '응고된 마력', count: 15 }
-                ],
-                searchedAt: new Date().toISOString(),
-                id: Date.now().toString() + '_1'
-            },
-            {
-                serverID: '229',
-                targetItem: '고대의 마력 룬',
-                quantity: 8,
-                craftCost: 30000,
-                materials: [
-                    { name: '마력의 결정', count: 3 },
-                    { name: '오염된 마력', count: 10 }
-                ],
-                searchedAt: new Date(Date.now() - 3600000).toISOString(),
-                id: Date.now().toString() + '_2'
-            },
-            {
-                serverID: '129',
-                targetItem: '시간의 마력 룬',
-                quantity: 5,
-                craftCost: 25000,
-                materials: [
-                    { name: '여명의 거울', count: 2 },
-                    { name: '아르가나 대장장이의 밤', count: 1 }
-                ],
-                searchedAt: new Date(Date.now() - 7200000).toISOString(),
-                id: Date.now().toString() + '_3'
-            }
-        ];
-        
-        chrome.storage.local.set({ searchHistory: testHistories }, () => {
-            console.log('🧪 테스트 히스토리 생성 완료!');
-            alert('🧪 테스트 히스토리가 생성되었습니다!\n이제 히스토리 버튼을 눌러보세요.');
-        });
-    }
-
     // 딜레이 함수
     delay(ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
@@ -1128,7 +1061,7 @@ class ROCalculatorApp {
                         <span class="template-cost">조합비: ${template.craftCost.toLocaleString()}제니</span>
                     </div>
                     <div class="materials-preview">
-                        <strong>재료:</strong> ${materialsPreview}${moreCount}
+                        <strong>재료:</strong> ${escapeHtml(materialsPreview)}${moreCount}
                     </div>
                 </div>
             `);

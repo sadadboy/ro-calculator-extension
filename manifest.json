@@ -6,16 +6,18 @@
 
   "permissions": [
     "storage",
-    "tabs",
-    "activeTab"
+    "sidePanel"
   ],
   
   "host_permissions": [
     "https://ro.gnjoy.com/*"
   ],
   
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+
   "action": {
-    "default_popup": "popup.html",
     "default_title": "RO 조합 계산기",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -33,15 +35,7 @@
     {
       "matches": ["https://ro.gnjoy.com/*"],
       "js": ["content.js"],
-      "run_at": "document_end",
-      "all_frames": true
-    }
-  ],
-  
-  "web_accessible_resources": [
-    {
-      "resources": ["popup.html", "styles.css"],
-      "matches": ["https://ro.gnjoy.com/*"]
+      "run_at": "document_end"
     }
   ],
   
