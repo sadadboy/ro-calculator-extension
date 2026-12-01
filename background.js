@@ -2,6 +2,9 @@
 
 console.log('🔧 Background Script 시작');
 
+// 검색 페이지 안의 iframe(광고 등)이 먼저 빈 결과로 응답하지 않도록 최상위 프레임에만 보낸다
+const TOP_FRAME = { frameId: 0 };
+
 // 메시지 리스너
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     console.log('📨 Background: 메시지 수신', request);
@@ -57,7 +60,7 @@ async function handleShopSearch(request, sendResponse) {
                 let isContentScriptReady = false;
                 for (let i = 0; i < 5; i++) { // 최대 5번 시도
                     try {
-                        await chrome.tabs.sendMessage(tab.id, { action: 'ping' });
+                        await chrome.tabs.sendMessage(tab.id, { action: 'ping' }, TOP_FRAME);
                         isContentScriptReady = true;
                         break;
                     } catch (e) {
@@ -82,7 +85,7 @@ async function handleShopSearch(request, sendResponse) {
                     result = await chrome.tabs.sendMessage(tab.id, {
                         action: 'parseShopData',
                         targetItemName: itemName
-                    });
+                    }, TOP_FRAME);
                 } catch (sendError) {
                     console.error(`❌ 페이지 ${page} content script 통신 오류:`, sendError);
                     // 탭 닫기
