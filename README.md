@@ -61,6 +61,18 @@ git clone [저장소 URL]
 ```
 2. Chrome 익스텐션 개발자 모드에서 폴더 로드
 
+## 🧪 테스트
+
+확장을 실제 Chromium에 설치하고, `ro.gnjoy.com` 접속을 로컬 테스트 서버로 돌려서 검증합니다.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+`tests/fixtures/test-only-*.pem`은 로컬 테스트 서버 전용 자체 서명 인증서입니다.
+
 ## 📝 사용법
 
 1. **재료 설정**: 제작하려는 아이템과 필요한 재료들을 입력
